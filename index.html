@@ -57,7 +57,7 @@ async function loadOfficialIddaa(){
   $('matches').innerHTML='';
  }
 }
-async function loadData(){await loadOfficialIddaa()}
+async function loadData(){await Promise.all([loadOfficialIddaa(),loadOddsArchive()])}
 function renderMatches(){
  const events=iddaaBulletin?.events||[],q=$('teamSearch').value.toLocaleLowerCase('tr'),lg=$('leagueFilter').value,cat=$('marketFilter').value;
  const arr=events.filter(m=>(lg==='all'||m.league===lg)&&(!q||[m.home,m.away,m.league].join(' ').toLocaleLowerCase('tr').includes(q))&&(cat==='all'||(m.markets||[]).some(x=>x.category===cat)));
@@ -81,15 +81,30 @@ window.openIddaaAnalysis=(id)=>{
 };
 function runIddaaMatchAnalysis(m){
  const H=Number(m.odds?.['1']),D=Number(m.odds?.X),A=Number(m.odds?.['2']);
- const records=Object.values(iddaaHistory||{}).filter(r=>r.result&&r.opening&&Number(r.opening['1'])>1&&Number(r.opening.X)>1&&Number(r.opening['2'])>1);
- const tol=Number($('tol').value)||.1;
- let rows=records.filter(r=>Math.abs(r.opening['1']-H)<=tol&&Math.abs(r.opening.X-D)<=tol&&Math.abs(r.opening['2']-A)<=tol);
- const c={'1':0,'X':0,'2':0};rows.forEach(r=>c[r.result]++);
- const n=rows.length,pc=k=>n?(100*c[k]/n).toFixed(1):'0.0';
+ const tol=Number($('tol').value)||0.1;
+ const prefix=$('oddsTiming').value==='close'?'pin_close':'pin_open';
+ const tips=(csvRows||[]).map(r=>({
+  league:r.league||'',home:r.home||'',away:r.away||'',
+  kickoff_utc:r.kickoff_utc||r.date||'',result:String(r.result||'').toUpperCase(),
+  h:Number(r[prefix+'_home']),d:Number(r[prefix+'_draw']),a:Number(r[prefix+'_away']),
+  source:'TipsAudit'
+ }));
+ const own=Object.values(iddaaHistory||{}).map(r=>{
+  const o=prefix==='pin_close'?(r.latest||r.opening||{}):(r.opening||{});
+  return {league:r.league||'',home:r.home||'',away:r.away||'',kickoff_utc:r.kickoff||'',
+   result:String(r.result||'').toUpperCase(),h:Number(o['1']),d:Number(o.X),a:Number(o['2']),source:'İddaa'};
+ });
+ const all=[...tips,...own].filter(r=>r.result&&['1','X','2'].includes(r.result)&&r.h>1&&r.d>1&&r.a>1);
+ const rows=all.filter(r=>Math.abs(r.h-H)<=tol&&Math.abs(r.d-D)<=tol&&Math.abs(r.a-A)<=tol);
+ const counts={'1':0,'X':0,'2':0};rows.forEach(r=>counts[r.result]++);
+ const n=rows.length,pc=k=>n?(100*counts[k]/n).toFixed(1):'0.0';
+ const tipCount=rows.filter(r=>r.source==='TipsAudit').length,ownCount=rows.filter(r=>r.source==='İddaa').length;
+ const sampleLabel=n<30?'Çok küçük örneklem':n<100?'Sınırlı örneklem':'Daha geniş örneklem';
  $('oddsResult').classList.add('show');
- $('oddsResult').innerHTML='<b>'+esc(m.home)+' – '+esc(m.away)+'</b><p class="note">İddaa MS 1-X-2: '+H.toFixed(2)+' / '+D.toFixed(2)+' / '+A.toFixed(2)+' · Açılış/ilk kaydedilen oran toleransı ±'+tol.toFixed(2)+'</p>'+
- (n?'<b>'+n+' tarihsel benzer maç</b><div class="bars">'+[['MS1','1'],['MSX','X'],['MS2','2']].map(([label,k])=>'<div class="barrow"><span>'+label+'</span><div class="bar"><i style="width:'+pc(k)+'%"></i></div><b>'+pc(k)+'%</b></div>').join('')+'</div><div class="scroll"><table><thead><tr><th>Lig</th><th>Maç</th><th>Oran</th><th>Sonuç</th></tr></thead><tbody>'+rows.slice(0,40).map(r=>'<tr><td>'+esc(r.league)+'</td><td>'+esc(r.home)+' – '+esc(r.away)+'</td><td>'+r.opening['1']+' / '+r.opening.X+' / '+r.opening['2']+'</td><td>'+esc(r.result)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="status">Bu oran aralığında henüz doğrulanmış tarihsel İddaa örneği yok. Arşiv, bugünden itibaren düzenli kayıtlarla büyüyecek; yüzde uydurulmadı.</div>')+
- '<p class="note">Yüzdeler yalnızca arşivde sonucu kaydedilmiş ve seçilen oran toleransına uyan maçların ham sonuç dağılımıdır. Tahmin veya kazanç garantisi değildir.</p>';
+ $('oddsResult').innerHTML='<b>'+esc(m.home)+' – '+esc(m.away)+'</b><p class="note">Maç oranı: '+H.toFixed(2)+' / '+D.toFixed(2)+' / '+A.toFixed(2)+' · '+(prefix==='pin_open'?'İlk kayıtlı':'Son kayıtlı')+' oran · ±'+tol.toFixed(2)+' tolerans</p>'+
+ '<p class="note">Taranan arşiv: '+all.length.toLocaleString('tr-TR')+' tamamlanmış maç · TipsAudit: '+tips.length.toLocaleString('tr-TR')+' · İddaa: '+own.length.toLocaleString('tr-TR')+' · Eşleşen: '+n+' ('+tipCount+' / '+ownCount+')</p>'+
+ (n?'<b>'+n+' benzer oranlı maç · '+sampleLabel+'</b><div class="bars">'+[['MS 1','1'],['MS X','X'],['MS 2','2']].map(([label,k])=>'<div class="barrow"><span>'+label+'</span><div class="bar"><i style="width:'+pc(k)+'%"></i></div><b>'+pc(k)+'%</b></div>').join('')+'</div><div class="scroll"><table><thead><tr><th>Tarih</th><th>Lig</th><th>Maç</th><th>Oran</th><th>Sonuç</th><th>Kaynak</th></tr></thead><tbody>'+rows.slice(0,50).map(r=>'<tr><td>'+esc((r.kickoff_utc||'').slice(0,10))+'</td><td>'+esc(r.league)+'</td><td>'+esc(r.home)+' – '+esc(r.away)+'</td><td>'+r.h.toFixed(2)+' / '+r.d.toFixed(2)+' / '+r.a.toFixed(2)+'</td><td>'+esc(r.result)+'</td><td>'+r.source+'</td></tr>').join('')+'</tbody></table></div>':'<div class="status">Bu oran aralığında sonuçlanmış eşleşme bulunamadı. Toleransı artırabilirsin. Gelecekteki maçlar yüzde hesabına dahil edilmez.</div>')+
+ '<p class="note">TipsAudit fiyatları Pinnacle ilk/son kayıtlarıdır; resmî İddaa oranlarıyla aynı piyasa değildir. İddaa arşivi yalnızca sistemin kaydettiği tarihten itibaren büyür. Sonuç yüzdeleri geçmiş örneklemin ham dağılımıdır; kesin tahmin veya kazanç garantisi değildir.</p>';
 }
 $('teamSearch').addEventListener('input',renderMatches);$('leagueFilter').addEventListener('change',renderMatches);$('marketFilter').addEventListener('change',renderMatches);$('reload').addEventListener('click',loadData);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
