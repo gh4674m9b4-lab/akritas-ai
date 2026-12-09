@@ -27,8 +27,21 @@ function tab(name){document.querySelectorAll('nav button').forEach(b=>b.classLis
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
 const seasonNow=()=>{let d=new Date();return d.getMonth()>=6?`${d.getFullYear()}-${String(d.getFullYear()+1).slice(-2)}`:`${d.getFullYear()-1}-${String(d.getFullYear()).slice(-2)}`};
 async function fetchSeason(season,code,name){let urls=[`https://cdn.jsdelivr.net/gh/openfootball/football.json@master/${season}/${code}.json`,`${RAW}${season}/${code}.json`];let last;for(const url of urls){try{let r=await fetch(url,{mode:'cors',cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json();if(!Array.isArray(j.matches))throw Error('Geçersiz veri');return j.matches.map(m=>({...m,league:name,season}));}catch(e){last=e}}throw last||Error('Veri alınamadı')}
-function oddsForMatch(m){const d=String(m.date||'').slice(0,10),h=normTeam(m.team1),a=normTeam(m.team2);return liveOdds.find(o=>String(o.kickoff_utc||'').slice(0,10)===d&&normTeam(o.home)===h&&normTeam(o.away));}
-async function loadLiveOdds(){try{const r=await fetch('https://tipsaudit.com/api/v1/predictions',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json(),now=Date.now();liveOdds=(j.predictions||[]).filter(o=>o.kickoff_utc&&o.fair_odds&&Math.abs(now-new Date(o.kickoff_utc).getTime())<36*60*60*1000);renderMatches();return liveOdds.length;}catch(e){liveOdds=[];return 0}}
+function oddsForMatch(m){
+ if(m._odds)return m._odds;
+ const d=String(m.date||'').slice(0,10),h=normTeam(m.team1),a=normTeam(m.team2);
+ return liveOdds.find(o=>String(o.kickoff_utc||'').slice(0,10)===d&&normTeam(o.home)===h&&normTeam(o.away)===a)
+ ||liveOdds.find(o=>String(o.kickoff_utc||'').slice(0,10)===d&&sameTeam(o.home,m.team1)&&sameTeam(o.away,m.team2));
+}
+async function loadLiveOdds(){
+ try{
+  const r=await fetch('https://tipsaudit.com/api/v1/predictions',{cache:'no-store'});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const j=await r.json(),now=Date.now();
+  liveOdds=(j.predictions||[]).filter(o=>o.kickoff_utc&&new Date(o.kickoff_utc).getTime()>=now-2*60*60*1000&&o.fair_odds&&Number(o.fair_odds.home)>1&&Number(o.fair_odds.draw)>1&&Number(o.fair_odds.away)>1);
+  renderMatches();return liveOdds.length;
+ }catch(e){liveOdds=[];return 0}
+}
 async function loadData(){
  $('dailyStatus').textContent='Açık veri deposundan sezon fikstürleri alınıyor…';
  let s=seasonNow(),res=await Promise.allSettled(leagues.map(([n,c])=>fetchSeason(s,c,n)));
@@ -42,16 +55,38 @@ async function loadData(){
  await loadLiveOdds();
 }
 function renderMatches(){
- let q=$('teamSearch').value.toLowerCase(),lg=$('leagueFilter').value;
- let today=new Date();today.setHours(0,0,0,0);
- let arr=allMatches.filter(m=>{let d=new Date(m.date+'T00:00:00');return d>=today&&d<=new Date(today.getTime()+14*86400000)})
- .filter(m=>(lg==='all'||m.league===lg)&&(!q||`${m.team1} ${m.team2} ${m.league}`.toLowerCase().includes(q))).sort((a,b)=>a.date.localeCompare(b.date));
- $('matches').innerHTML=arr.length?arr.map(m=>`<article class="match"><div class="matchhead"><span>${esc(m.league)} · ${esc(m.round||'')}</span><span>${esc(m.date)}</span></div><div class="teams">${esc(m.team1)} <span class="muted">—</span> ${esc(m.team2)}</div><div class="matchhead"><span>${m.score?.ft?`Sonuç: ${m.score.ft.join('–')}`:'Fikstür'}</span><span class="badge">${esc(m.season)}</span></div>${(()=>{const o=oddsForMatch(m),a=archivedOddsForMatch(m);return `<div class="grid3" style="margin-top:10px">${o?`<div class="metric"><small>MS 1 · Güncel adil</small><b>${Number(o.fair_odds.home).toFixed(2)}</b></div><div class="metric"><small>MS X · Güncel adil</small><b>${Number(o.fair_odds.draw).toFixed(2)}</b></div><div class="metric"><small>MS 2 · Güncel adil</small><b>${Number(o.fair_odds.away).toFixed(2)}</b></div>`:`<div class="metric"><small>MS 1</small><b>—</b></div><div class="metric"><small>MS X</small><b>—</b></div><div class="metric"><small>MS 2</small><b>—</b></div>`}</div>${a?`<div class="grid3" style="margin-top:8px"><div class="metric"><small>Açılış/ilk kayıt MS1</small><b>${Number(a.pin_open_home).toFixed(2)}</b></div><div class="metric"><small>MSX</small><b>${Number(a.pin_open_draw).toFixed(2)}</b></div><div class="metric"><small>MS2</small><b>${Number(a.pin_open_away).toFixed(2)}</b></div></div><div class="grid3" style="margin-top:8px"><div class="metric"><small>Kapanış MS1</small><b>${Number(a.pin_close_home).toFixed(2)}</b></div><div class="metric"><small>MSX</small><b>${Number(a.pin_close_draw).toFixed(2)}</b></div><div class="metric"><small>MS2</small><b>${Number(a.pin_close_away).toFixed(2)}</b></div></div>`:'<div class="note">Bu maç için tarihsel açılış/kapanış kaydı arşivde yok.</div>'}<div class="note">Güncel adil oran: marjdan arındırılmış piyasa tahmini. Tarihsel açılış/kapanış: Pinnacle kayıtları · <a href="https://tipsaudit.com/data" target="_blank" rel="noopener">Kaynak ve yöntem</a></div>${o?`<button onclick="matchFixtureOdds(${Number(o.fair_odds.home)},${Number(o.fair_odds.draw)},${Number(o.fair_odds.away)})">Bu oranlarla geçmişte benzer maçları ara</button>`:'<div class="status">Güncel oran bulunamadı; oran uydurulmadı.</div>'}`})()}<p><button onclick="fillTeams(decodeURIComponent('${attr(m.team1)}'),decodeURIComponent('${attr(m.team2)}'))">Takım geçmişini analiz et</button></p></article>`).join(''):'<div class="status">Önümüzdeki 14 gün için bu kaynakta maç bulunamadı. Bu, maç olmadığı anlamına gelmeyebilir; lig kapsamı sınırlıdır.</div>';
+ const q=$('teamSearch').value.toLowerCase(),lg=$('leagueFilter').value;
+ const today=new Date();today.setHours(0,0,0,0);
+ let fixtures=allMatches.filter(m=>new Date(String(m.date||'').slice(0,10)+'T00:00:00')>=today);
+ for(const o of liveOdds){
+  const d=String(o.kickoff_utc||'').slice(0,10);
+  if(!d||new Date(d+'T00:00:00')<today)continue;
+  if(!fixtures.some(m=>String(m.date||'').slice(0,10)===d&&sameTeam(m.team1,o.home)&&sameTeam(m.team2,o.away)))
+   fixtures.push({date:d,team1:o.home,team2:o.away,league:o.league||'Oran sağlayıcısı',season:'Güncel oran akışı',_odds:o});
+ }
+ const arr=fixtures.filter(m=>(lg==='all'||m.league===lg)&&(!q||`${m.team1} ${m.team2} ${m.league}`.toLowerCase().includes(q)))
+ .sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.league).localeCompare(String(b.league)));
+ $('matches').innerHTML=arr.length?arr.map(m=>{
+  const o=oddsForMatch(m),a=archivedOddsForMatch(m),p=o?.fair_probabilities;
+  const pct=v=>Number.isFinite(Number(v))?(Number(v)*100).toFixed(1)+'%':'—';
+  return `<article class="match"><div class="matchhead"><span>${esc(m.league)} · ${esc(m.round||'')}</span><span>${esc(m.date)}</span></div>
+  <div class="teams">${esc(m.team1)} <span class="muted">—</span> ${esc(m.team2)}</div>
+  <div class="matchhead"><span>${m.score?.ft?`Sonuç: ${m.score.ft.join('–')}`:'Yaklaşan maç'}</span><span class="badge">${esc(m.season||'')}</span></div>
+  <div class="grid3" style="margin-top:10px">
+   <div class="metric"><small>MS 1 · Adil oran</small><b>${o?Number(o.fair_odds.home).toFixed(2):'—'}</b><small>Olasılık ${p?pct(p.home):'—'}</small></div>
+   <div class="metric"><small>MS X · Adil oran</small><b>${o?Number(o.fair_odds.draw).toFixed(2):'—'}</b><small>Olasılık ${p?pct(p.draw):'—'}</small></div>
+   <div class="metric"><small>MS 2 · Adil oran</small><b>${o?Number(o.fair_odds.away).toFixed(2):'—'}</b><small>Olasılık ${p?pct(p.away):'—'}</small></div></div>
+  ${a?`<div class="grid3" style="margin-top:8px"><div class="metric"><small>İlk kayıt MS1</small><b>${Number(a.pin_open_home).toFixed(2)}</b></div><div class="metric"><small>İlk kayıt MSX</small><b>${Number(a.pin_open_draw).toFixed(2)}</b></div><div class="metric"><small>İlk kayıt MS2</small><b>${Number(a.pin_open_away).toFixed(2)}</b></div></div>`:'<div class="note">Bu maç için tarihsel oran kaydı bulunamadı.</div>'}
+  ${o?`<div class="note">Oran: TipsAudit · ${esc(o.fair_source||'kayıtlı')} fiyat · <a href="https://tipsaudit.com" target="_blank" rel="noopener">Veri kaynağı</a></div><button class="primary" onclick="matchFixtureOdds(${Number(o.fair_odds.home)},${Number(o.fair_odds.draw)},${Number(o.fair_odds.away)},decodeURIComponent('${attr(m.league)}'))">Bu maça dokun: oran eşleştir</button>`:'<div class="status">Bu maç için doğrulanmış ücretsiz 1X2 oranı bulunamadı; tahminî oran gösterilmiyor.</div>'}
+  <p><button onclick="fillTeams(decodeURIComponent('${attr(m.team1)}'),decodeURIComponent('${attr(m.team2)}'))">Takım geçmişini analiz et</button></p></article>`;
+ }).join(''):'<div class="status">Bu filtrelerde yaklaşan maç bulunamadı.</div>';
+ $('matchStat').textContent=arr.length.toLocaleString('tr-TR');
 }
 $('teamSearch').addEventListener('input',renderMatches);$('leagueFilter').addEventListener('change',renderMatches);$('reload').addEventListener('click',loadData);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function attr(s){return encodeURIComponent(String(s))}
 window.fillTeams=(h,a)=>{$('homeTeam').value=h;$('awayTeam').value=a;tab('history');};
+window.matchFixtureOdds=(h,d,a,league)=>{$('oddH').value=h;$('oddD').value=d;$('oddA').value=a;$('oddsLeague').value='all';tab('odds');$('matchOdds').click();};
 async function loadHistory(n){
  let codes=leagues;let years=[];let now=new Date();let start=now.getMonth()>=6?now.getFullYear():now.getFullYear()-1;for(let i=0;i<n;i++){let y=start-i;years.push(`${y}-${String(y+1).slice(-2)}`)}
  let tasks=[];for(let s of years)for(let [name,code] of codes)tasks.push(fetchSeason(s,code,name).catch(()=>[]));
