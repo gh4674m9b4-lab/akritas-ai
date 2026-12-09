@@ -23,7 +23,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/iddaa-bulletin.json data/iddaa-history.json
+          git add data/iddaa-bulletin.json data/iddaa-history.json data/tipsaudit-history.json
           if git diff --cached --quiet; then
             echo "No bulletin changes"
           else
