@@ -26,7 +26,7 @@ const $=id=>document.getElementById(id);
 function tab(name){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===name))}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
 const seasonNow=()=>{let d=new Date();return d.getMonth()>=6?`${d.getFullYear()}-${String(d.getFullYear()+1).slice(-2)}`:`${d.getFullYear()-1}-${String(d.getFullYear()).slice(-2)}`};
-async function fetchSeason(season,code,name){let urls=[`${RAW}${season}/${code}.json`,`https://cdn.jsdelivr.net/gh/openfootball/football.json@master/${season}/${code}.json`];let last;for(const url of urls){try{let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json();if(!Array.isArray(j.matches))throw Error('Geçersiz veri');return j.matches.map(m=>({...m,league:name,season}));}catch(e){last=e}}throw last||Error('Veri alınamadı')}
+async function fetchSeason(season,code,name){let urls=[`https://cdn.jsdelivr.net/gh/openfootball/football.json@master/${season}/${code}.json`,`${RAW}${season}/${code}.json`];let last;for(const url of urls){try{let r=await fetch(url,{mode:'cors',cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json();if(!Array.isArray(j.matches))throw Error('Geçersiz veri');return j.matches.map(m=>({...m,league:name,season}));}catch(e){last=e}}throw last||Error('Veri alınamadı')}
 async function loadData(){
  $('dailyStatus').textContent='Açık veri deposundan sezon fikstürleri alınıyor…';
  let s=seasonNow(),res=await Promise.allSettled(leagues.map(([n,c])=>fetchSeason(s,c,n)));
