@@ -43,11 +43,11 @@ function renderMatches(){
  let today=new Date();today.setHours(0,0,0,0);
  let arr=allMatches.filter(m=>{let d=new Date(m.date+'T00:00:00');return d>=today&&d<=new Date(today.getTime()+14*86400000)})
  .filter(m=>(lg==='all'||m.league===lg)&&(!q||`${m.team1} ${m.team2} ${m.league}`.toLowerCase().includes(q))).sort((a,b)=>a.date.localeCompare(b.date));
- $('matches').innerHTML=arr.length?arr.map(m=>`<article class="match"><div class="matchhead"><span>${esc(m.league)} · ${esc(m.round||'')}</span><span>${esc(m.date)}</span></div><div class="teams">${esc(m.team1)} <span class="muted">—</span> ${esc(m.team2)}</div><div class="matchhead"><span>${m.score?.ft?`Sonuç: ${m.score.ft.join('–')}`:'Fikstür'}</span><span class="badge">${esc(m.season)}</span></div><p><button onclick="fillTeams('${attr(m.team1)}','${attr(m.team2)}')">Takım geçmişini analiz et</button></p></article>`).join(''):'<div class="status">Önümüzdeki 14 gün için bu kaynakta maç bulunamadı. Bu, maç olmadığı anlamına gelmeyebilir; lig kapsamı sınırlıdır.</div>';
+ $('matches').innerHTML=arr.length?arr.map(m=>`<article class="match"><div class="matchhead"><span>${esc(m.league)} · ${esc(m.round||'')}</span><span>${esc(m.date)}</span></div><div class="teams">${esc(m.team1)} <span class="muted">—</span> ${esc(m.team2)}</div><div class="matchhead"><span>${m.score?.ft?`Sonuç: ${m.score.ft.join('–')}`:'Fikstür'}</span><span class="badge">${esc(m.season)}</span></div><p><button onclick="fillTeams(decodeURIComponent('${attr(m.team1)}'),decodeURIComponent('${attr(m.team2)}'))">Takım geçmişini analiz et</button></p></article>`).join(''):'<div class="status">Önümüzdeki 14 gün için bu kaynakta maç bulunamadı. Bu, maç olmadığı anlamına gelmeyebilir; lig kapsamı sınırlıdır.</div>';
 }
 $('teamSearch').addEventListener('input',renderMatches);$('leagueFilter').addEventListener('change',renderMatches);$('reload').addEventListener('click',loadData);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function attr(s){return String(s).replace(/\/g,'\\').replace(/'/g,"\'")}
+function attr(s){return encodeURIComponent(String(s))}
 window.fillTeams=(h,a)=>{$('homeTeam').value=h;$('awayTeam').value=a;tab('history');};
 async function loadHistory(n){
  let codes=leagues;let years=[];let now=new Date();let start=now.getMonth()>=6?now.getFullYear():now.getFullYear()-1;for(let i=0;i<n;i++){let y=start-i;years.push(`${y}-${String(y+1).slice(-2)}`)}
@@ -72,7 +72,7 @@ $('analyzeTeams').addEventListener('click',async()=>{
 $('csvFile').addEventListener('change',async e=>{
  let f=e.target.files[0];if(!f)return;let txt=await f.text();csvRows=parseCSV(txt);$('oddsResult').classList.add('show');$('oddsResult').textContent=`${csvRows.length} satır okundu. Eşleştirme için gerekli sütunları kontrol edin.`;
 });
-function parseCSV(text){let lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);if(!lines.length)return[];let parseLine=line=>{let out=[],v='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&line[i+1]==='"'&&q){v+='"';i++}else if(c==='"')q=!q;else if(c===delim&&!q){out.push(v);v=''}else v+=c}out.push(v);return out};let head=parseLine(lines.shift()).map(x=>x.trim().toLowerCase());return lines.map(l=>{let vals=parseLine(l),o={};head.forEach((h,i)=>o[h]=(vals[i]||'').trim());return o})}
+function parseCSV(text){let lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);if(!lines.length)return[];let delim=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?';':',';let parseLine=line=>{let out=[],v='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&line[i+1]==='"'&&q){v+='"';i++}else if(c==='"')q=!q;else if(c===delim&&!q){out.push(v);v=''}else v+=c}out.push(v);return out};let head=parseLine(lines.shift()).map(x=>x.trim().toLowerCase());return lines.map(l=>{let vals=parseLine(l),o={};head.forEach((h,i)=>o[h]=(vals[i]||'').trim());return o})}
 $('matchOdds').addEventListener('click',()=>{
  let H=+$('oddH').value,D=+$('oddD').value,A=+$('oddA').value,t=+$('tol').value;
  if(!csvRows.length){$('oddsResult').classList.add('show');$('oddsResult').textContent='Önce lisansı uygun bir CSV dosyası yükle.';return}
