@@ -71,6 +71,26 @@ def extract_markets(raw):
                     one_x_two[key] = o["odd"]
     return markets, one_x_two
 
+def extract_total_over(raw, target_line):
+    """Return the official pre-match over price for the requested full-match goal line."""
+    for market in raw or []:
+        if market.get("t") != 2 or market.get("st") != 101:
+            continue
+        line = str(market.get("sov") or "").replace(",", ".")
+        try:
+            if abs(float(line) - float(target_line)) > 0.001:
+                continue
+        except (TypeError, ValueError):
+            continue
+        for option in market.get("o") or []:
+            name = str(option.get("n") or "").strip().lower()
+            if name in ("üst", "over", "o"):
+                try:
+                    return round(float(option.get("odd")), 2)
+                except (TypeError, ValueError):
+                    return None
+    return None
+
 def epoch_local_date(value):
     try:
         return datetime.fromtimestamp(float(value), TR).date()
@@ -88,7 +108,8 @@ def fetch_event_detail(event):
         except Exception as exc:
             print(f"detail {eid}: {exc}")
     markets, one_x_two = extract_markets(raw)
-    return markets, one_x_two
+    totals = {line: extract_total_over(raw, line) for line in ("2.5", "3.5")}
+    return markets, one_x_two, totals
 
 def main():
     os.makedirs(OUT, exist_ok=True)
@@ -116,32 +137,42 @@ def main():
                 details[str(e.get("i"))] = future.result()
             except Exception as exc:
                 print(f"event {e.get('i')}: {exc}")
-                details[str(e.get("i"))] = ([], {})
+                details[str(e.get("i"))] = ([], {}, {})
 
     published = []
     for e in todays:
         eid = str(e.get("i") or "")
         if not eid:
             continue
-        markets, odds = details.get(eid, ([], {}))
+        markets, odds, totals = details.get(eid, ([], {}, {}))
         league = competitions.get(str(e.get("ci")), str(e.get("ci") or "Diğer"))
         kickoff = datetime.fromtimestamp(float(e["d"]), TR).isoformat() if e.get("d") else ""
         item = {
             "id": eid, "kickoff": kickoff, "timestamp": e.get("d"),
             "league": league, "home": e.get("hn") or "",
-            "away": e.get("an") or "", "markets": markets, "odds": odds
+            "away": e.get("an") or "", "markets": markets, "odds": odds,
+            "totals": totals
         }
         published.append(item)
         if odds:
             rec = history.setdefault(eid, {
                 "id": eid, "kickoff": kickoff, "league": league,
                 "home": item["home"], "away": item["away"],
-                "opening": dict(odds), "latest": dict(odds), "result": None
+                "opening": dict(odds), "latest": dict(odds),
+                "totals_opening": dict(totals), "totals_latest": dict(totals),
+                "result": None
             })
             rec.update({"kickoff": kickoff, "league": league, "home": item["home"], "away": item["away"]})
             if not rec.get("opening"):
                 rec["opening"] = dict(odds)
             rec["latest"] = dict(odds)
+            rec.setdefault("totals_opening", {})
+            rec.setdefault("totals_latest", {})
+            for line, price in totals.items():
+                if price and line not in rec["totals_opening"]:
+                    rec["totals_opening"][line] = price
+                if price:
+                    rec["totals_latest"][line] = price
 
     # Collect final scores for recent football fixtures and close their odds archive.
     for back in range(0, 8):
@@ -159,6 +190,10 @@ def main():
                 h, a = int(home["c"]), int(away["c"])
                 rec["result"] = "1" if h > a else "X" if h == a else "2"
                 rec["score"] = f"{h}-{a}"
+                total_goals = h + a
+                rec["total_goals"] = total_goals
+                rec["over25"] = total_goals >= 3
+                rec["over35"] = total_goals >= 4
         except Exception as exc:
             print(f"results {date}: {exc}")
 
