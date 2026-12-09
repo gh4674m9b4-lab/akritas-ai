@@ -50,7 +50,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function attr(s){return String(s).replace(/\/g,'\\').replace(/'/g,"\'")}
 window.fillTeams=(h,a)=>{$('homeTeam').value=h;$('awayTeam').value=a;tab('history');};
 async function loadHistory(n){
- let codes=leagues;let years=[];let now=new Date().getFullYear();for(let i=0;i<n;i++){let y=now-i;years.push(`${y-1}-${String(y).slice(-2)}`)}
+ let codes=leagues;let years=[];let now=new Date();let start=now.getMonth()>=6?now.getFullYear():now.getFullYear()-1;for(let i=0;i<n;i++){let y=start-i;years.push(`${y}-${String(y+1).slice(-2)}`)}
  let tasks=[];for(let s of years)for(let [name,code] of codes)tasks.push(fetchSeason(s,code,name).catch(()=>[]));
  let data=await Promise.all(tasks);historyMatches=data.flat();return historyMatches;
 }
