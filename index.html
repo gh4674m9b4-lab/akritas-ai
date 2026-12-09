@@ -54,7 +54,10 @@ async function loadHistory(n){
  let tasks=[];for(let s of years)for(let [name,code] of codes)tasks.push(fetchSeason(s,code,name).catch(()=>[]));
  let data=await Promise.all(tasks);historyMatches=data.flat();return historyMatches;
 }
-function normTeam(s){return String(s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/\\b(fc|afc|cf|sc|ac|club|fk|sk)\\b/g,'').replace(/[^a-z0-9]+/g,' ').trim()}\nfunction sameTeam(a,b){let x=normTeam(a),y=normTeam(b);return x===y||x.startsWith(y+' ')||y.startsWith(x+' ')}\nfunction teamStats(team,matches){\n let ms=matches.filter(m=>sameTeam(m.team1,team)||sameTeam(m.team2,team)).filter(m=>Array.isArray(m.score?.ft)&&m.score.ft.length===2).sort((a,b)=>b.date.localeCompare(a.date));
+function normTeam(s){return String(s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(fc|afc|cf|sc|ac|club|fk|sk)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+function sameTeam(a,b){let x=normTeam(a),y=normTeam(b);return x===y||x.startsWith(y+' ')||y.startsWith(x+' ')}
+function teamStats(team,matches){
+ let ms=matches.filter(m=>sameTeam(m.team1,team)||sameTeam(m.team2,team)).filter(m=>Array.isArray(m.score?.ft)&&m.score.ft.length===2).sort((a,b)=>b.date.localeCompare(a.date));
  let recent=ms.slice(0,10),gf=0,ga=0,w=0,d=0,l=0;
  for(let m of recent){let home=sameTeam(m.team1,team),f=m.score.ft[home?0:1],a=m.score.ft[home?1:0];gf+=f;ga+=a;if(f>a)w++;else if(f===a)d++;else l++}
  return {count:recent.length,gf:recent.length?gf/recent.length:0,ga:recent.length?ga/recent.length:0,w,d,l,all:ms};
