@@ -30,12 +30,3 @@ jobs:
             git commit -m "Refresh official Iddaa bulletin and odds archive"
             git push
           fi
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-      - name: Upload site with today's Iddaa bulletin
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: .
-      - name: Publish site and bulletin together
-        id: deployment
-        uses: actions/deploy-pages@v4
