@@ -12,9 +12,9 @@
 <section class="hero"><div class="eyebrow">OPEN DATA · MATCH ANALYTICS</div><h2>Maçları verinin içinden oku.</h2><p>Ücretsiz açık fikstür, sonuç ve erişilebilen güncel adil oran verileri. Oran yoksa tahminî değer gösterilmez.</p></section>
 <div class="stats"><div class="stat"><small>VERİ KAYNAĞI</small><strong id="sourceStat">Bağlanıyor…</strong></div><div class="stat"><small>YÜKLENEN MAÇ</small><strong id="matchStat">—</strong></div><div class="stat"><small>ARŞİV</small><strong>2016–2026</strong></div></div>
 <nav><button class="active" data-tab="daily">Günlük Bülten</button><button data-tab="history">Geçmiş Analiz</button><button data-tab="odds">Oran Eşleştirici</button><button data-tab="method">Model & Kaynaklar</button></nav>
-<section id="daily" class="section active"><h3>Günlük / yaklaşan maçlar</h3><div id="dailyStatus" class="status">Açık futbol veri deposuna bağlanılıyor…</div><div class="toolbar"><input id="teamSearch" placeholder="Takım veya lig ara…"><select id="leagueFilter"><option value="all">Tüm ligler</option></select><button id="reload" class="primary">Yenile</button></div><div id="matches"></div></section>
+<section id="daily" class="section active"><h3>Resmî İddaa günlük bülteni</h3><div id="dailyStatus" class="status">Açık futbol veri deposuna bağlanılıyor…</div><div class="toolbar"><input id="teamSearch" placeholder="Takım veya lig ara…"><select id="leagueFilter"><option value="all">Tüm ligler</option></select><select id="marketFilter"><option value="all">Tüm bahis kategorileri</option></select><button id="reload" class="primary">Bülteni yenile</button></div><div id="matches"></div></section>
 <section id="history" class="section"><h3>Takım geçmişi ve form karşılaştırması</h3><p class="note">OpenFootball açık arşivindeki sonuçlardan takım performansını karşılaştırır. Bu bölüm bahis oranı arşivi değildir.</p><div class="formgrid"><div><label>Ev sahibi takım</label><input id="homeTeam" placeholder="Örn. Arsenal"></div><div><label>Deplasman takımı</label><input id="awayTeam" placeholder="Örn. Chelsea"></div><div><label>Sezon aralığı</label><select id="years"><option value="5">Son 5 sezon</option><option value="10" selected>Son 10 sezon</option></select></div></div><p><button class="primary" id="analyzeTeams">Geçmişi karşılaştır</button></p><div id="teamResult" class="result"></div></section>
-<section id="odds" class="section"><h3>Tarihsel oran eşleştirici</h3><p class="note">Geçmiş 1X2 oran arşivine ek olarak maç bazlı güncel adil oranlar aranır. Eşleşme takım ve maç tarihi uyuştuğunda yapılır.</p><div id="oddsDataStatus" class="status">Ücretsiz oran arşivi yükleniyor…</div><label>Oran zamanlaması</label><select id="oddsTiming"><option value="open">Açılış / ilk kayıtlı oran</option><option value="close">Kapanış / son kayıtlı oran</option></select><label>Karşılaştırma kapsamı</label><select id="oddsLeague"><option value="all">Tüm ligler (genel piyasa)</option></select><div class="formgrid"><div><label>Aranan MS1 oranı</label><input id="oddH" type="number" step=".01" value="1.85"></div><div><label>Aranan MSX oranı</label><input id="oddD" type="number" step=".01" value="3.60"></div><div><label>Aranan MS2 oranı</label><input id="oddA" type="number" step=".01" value="4.20"></div></div><label>Oran toleransı (her oran için)</label><select id="tol"><option value=".05">± 0.05</option><option value=".10" selected>± 0.10</option><option value=".20">± 0.20</option><option value=".35">± 0.35</option></select><p><button class="primary" id="matchOdds">Benzer oranlı maçları bul</button></p><div id="oddsResult" class="result"></div></section>
+<section id="odds" class="section"><h3>Maça özel oran eşleştirme ve istatistik</h3><p class="note">Resmî İddaa bültenindeki seçilmiş maçın MS 1-X-2 oranları, biriken İddaa oran arşivindeki benzer fiyatlarla karşılaştırılır. Geçmiş örneklem henüz oluşmadıysa bu açıkça belirtilir.</p><div id="oddsDataStatus" class="status">Ücretsiz oran arşivi yükleniyor…</div><label>Oran zamanlaması</label><select id="oddsTiming"><option value="open">Açılış / ilk kayıtlı oran</option><option value="close">Kapanış / son kayıtlı oran</option></select><label>Karşılaştırma kapsamı</label><select id="oddsLeague"><option value="all">Tüm ligler (genel piyasa)</option></select><div class="formgrid"><div><label>Aranan MS1 oranı</label><input id="oddH" type="number" step=".01" value="1.85"></div><div><label>Aranan MSX oranı</label><input id="oddD" type="number" step=".01" value="3.60"></div><div><label>Aranan MS2 oranı</label><input id="oddA" type="number" step=".01" value="4.20"></div></div><label>Oran toleransı (her oran için)</label><select id="tol"><option value=".05">± 0.05</option><option value=".10" selected>± 0.10</option><option value=".20">± 0.20</option><option value=".35">± 0.35</option></select><p><button class="primary" id="matchOdds">Benzer oranlı maçları bul</button></p><div id="oddsResult" class="result"></div></section>
 <section id="method" class="section"><h3>Veri kaynakları ve sınırlar</h3><div class="card"><b>OpenFootball / football.json</b><p class="note">CC0 kamu malı lisanslı fikstür ve sonuç verileri. Güncel sezon dosyaları depoda günlük güncelleniyor; tüm maçlar gerçek zamanlı skor servisi değildir.</p><a href="https://github.com/openfootball/football.json" target="_blank" rel="noopener">Kaynak ve lisans</a></div><div class="card" style="margin-top:10px"><b>Güncel adil oran API’si</b><p class="note">TipsAudit ücretsiz JSON API; kayıt ve anahtar gerektirmez. Sağlayıcı verilerin yaklaşık 5 dakikada bir güncellendiğini bildirir. AKRİTAS yalnızca eşleşen maçları gösterir; güncellik doğrulanamazsa oran göstermez.</p><a href="https://tipsaudit.com/api" target="_blank" rel="noopener">API ve kullanım koşulları</a></div><div class="card" style="margin-top:10px"><b>Ücretsiz tarihsel oran arşivi</b><p class="note">TipsAudit açık veri seti CC BY 4.0 lisanslıdır. Yaklaşık 9.600 sonuçlanmış maç, Haziran–Kasım 2026 dönemi ve kayıtlı 1X2 fiyatları. Aylık güncellenir; tam 12 ayı kapsadığı garanti değildir.</p><a href="https://github.com/tipsaudit/track-record-public" target="_blank" rel="noopener">TipsAudit veri kaynağı ve lisansı</a></div><div class="card" style="margin-top:10px"><b>Model yaklaşımı</b><p class="note">Takım geçmişi analizi son maçların gol üretimi ve yeme ortalamalarına dayanır. CSV oran eşleştirme, yalnızca dosyadaki gerçek maçları ve sonuçları sayar. Örneklem sayısı ve veri aralığı gösterilir; küçük örneklemden güçlü sonuç çıkarılmaz.</p></div></section>
 <footer>AKRİTAS AI · ÜCRETSİZ MVP · Tahminler kesin sonuç veya kazanç garantisi değildir. Veri sağlayıcılarının lisans ve kullanım koşullarına uyulmalıdır.</footer>
 </main>
@@ -27,62 +27,71 @@ function tab(name){document.querySelectorAll('nav button').forEach(b=>b.classLis
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
 const seasonNow=()=>{let d=new Date();return d.getMonth()>=6?`${d.getFullYear()}-${String(d.getFullYear()+1).slice(-2)}`:`${d.getFullYear()-1}-${String(d.getFullYear()).slice(-2)}`};
 async function fetchSeason(season,code,name){let urls=[`https://cdn.jsdelivr.net/gh/openfootball/football.json@master/${season}/${code}.json`,`${RAW}${season}/${code}.json`];let last;for(const url of urls){try{let r=await fetch(url,{mode:'cors',cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json();if(!Array.isArray(j.matches))throw Error('Geçersiz veri');return j.matches.map(m=>({...m,league:name,season}));}catch(e){last=e}}throw last||Error('Veri alınamadı')}
-function oddsForMatch(m){
- if(m._odds)return m._odds;
- const d=String(m.date||'').slice(0,10),h=normTeam(m.team1),a=normTeam(m.team2);
- return liveOdds.find(o=>String(o.kickoff_utc||'').slice(0,10)===d&&normTeam(o.home)===h&&normTeam(o.away)===a)
- ||liveOdds.find(o=>String(o.kickoff_utc||'').slice(0,10)===d&&sameTeam(o.home,m.team1)&&sameTeam(o.away,m.team2));
-}
-async function loadLiveOdds(){
+let iddaaBulletin=null,iddaaHistory={};
+async function loadOfficialIddaa(){
+ $('dailyStatus').className='status';$('dailyStatus').textContent='Resmî İddaa bülteni yükleniyor…';
  try{
-  const r=await fetch('https://tipsaudit.com/api/v1/predictions',{cache:'no-store'});
-  if(!r.ok)throw Error('HTTP '+r.status);
-  const j=await r.json(),now=Date.now();
-  liveOdds=(j.predictions||[]).filter(o=>o.kickoff_utc&&new Date(o.kickoff_utc).getTime()>=now-2*60*60*1000&&o.fair_odds&&Number(o.fair_odds.home)>1&&Number(o.fair_odds.draw)>1&&Number(o.fair_odds.away)>1);
-  renderMatches();return liveOdds.length;
- }catch(e){liveOdds=[];return 0}
-}
-async function loadData(){
- $('dailyStatus').textContent='Açık veri deposundan sezon fikstürleri alınıyor…';
- let s=seasonNow(),res=await Promise.allSettled(leagues.map(([n,c])=>fetchSeason(s,c,n)));
- allMatches=res.filter(x=>x.status==='fulfilled').flatMap(x=>x.value);
- $('sourceStat').textContent=res.filter(x=>x.status==='fulfilled').length+' lig';
- $('matchStat').textContent=allMatches.length.toLocaleString('tr-TR');
- if(!allMatches.length){$('dailyStatus').className='status err';$('dailyStatus').textContent='Veri kaynaklarına ulaşılamadı. İnternet bağlantısını kontrol et; Yenile ile tekrar dene.';return}
- $('dailyStatus').className='status ok';$('dailyStatus').textContent=`${s} sezonu: ${allMatches.length} maç kaydı yüklendi. Kaynaklar günlük güncellenebilir; canlı skor ve bahis oranı içermez. Başarısız lig: ${leagues.filter((_,i)=>res[i].status!=='fulfilled').map(x=>x[0]).join(', ')||'yok'}.`;
- const sel=$('leagueFilter');sel.innerHTML='<option value="all">Tüm ligler</option>'+[...new Set(allMatches.map(m=>m.league))].map(x=>`<option>${x}</option>`).join('');
- renderMatches();
- await loadLiveOdds();
-}
-function renderMatches(){
- const q=$('teamSearch').value.toLowerCase(),lg=$('leagueFilter').value;
- const today=new Date();today.setHours(0,0,0,0);
- let fixtures=allMatches.filter(m=>new Date(String(m.date||'').slice(0,10)+'T00:00:00')>=today);
- for(const o of liveOdds){
-  const d=String(o.kickoff_utc||'').slice(0,10);
-  if(!d||new Date(d+'T00:00:00')<today)continue;
-  if(!fixtures.some(m=>String(m.date||'').slice(0,10)===d&&sameTeam(m.team1,o.home)&&sameTeam(m.team2,o.away)))
-   fixtures.push({date:d,team1:o.home,team2:o.away,league:o.league||'Oran sağlayıcısı',season:'Güncel oran akışı',_odds:o});
+  const [b,h]=await Promise.all([
+   fetch('./data/iddaa-bulletin.json?v='+Date.now(),{cache:'no-store'}),
+   fetch('./data/iddaa-history.json?v='+Date.now(),{cache:'no-store'})
+  ]);
+  if(!b.ok)throw Error('Günlük bülten dosyası henüz yayımlanmadı');
+  iddaaBulletin=await b.json();
+  iddaaHistory=h.ok?await h.json():{};
+  const events=iddaaBulletin.events||[];
+  const leagues=[...new Set(events.map(x=>x.league).filter(Boolean))].sort();
+  $('leagueFilter').innerHTML='<option value="all">Tüm ligler</option>'+leagues.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+  const cats=[...new Set(events.flatMap(x=>(x.markets||[]).map(m=>m.category)))].sort();
+  $('marketFilter').innerHTML='<option value="all">Tüm bahis kategorileri</option>'+cats.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+  $('sourceStat').textContent='İddaa resmî';
+  $('matchStat').textContent=events.length.toLocaleString('tr-TR');
+  $('dailyStatus').className=events.length?'status ok':'status';
+  $('dailyStatus').textContent=events.length
+   ? iddaaBulletin.date+' tarihli resmî bültende '+events.length+' maç · Son güncelleme '+new Date(iddaaBulletin.updated_at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+' · Kaynak: iddaa.com'
+   : iddaaBulletin.date+' tarihli bültende maç kaydı bulunamadı.';
+  renderMatches();
+ }catch(err){
+  iddaaBulletin=null;$('sourceStat').textContent='Bağlantı bekleniyor';$('matchStat').textContent='—';
+  $('dailyStatus').className='status err';
+  $('dailyStatus').textContent='Resmî İddaa bülteni şu an yüklenemedi. Otomatik veri toplama ilk başarılı çalışmasını bekliyor. '+err.message;
+  $('matches').innerHTML='';
  }
- const arr=fixtures.filter(m=>(lg==='all'||m.league===lg)&&(!q||`${m.team1} ${m.team2} ${m.league}`.toLowerCase().includes(q)))
- .sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.league).localeCompare(String(b.league)));
+}
+async function loadData(){await loadOfficialIddaa()}
+function renderMatches(){
+ const events=iddaaBulletin?.events||[],q=$('teamSearch').value.toLocaleLowerCase('tr'),lg=$('leagueFilter').value,cat=$('marketFilter').value;
+ const arr=events.filter(m=>(lg==='all'||m.league===lg)&&(!q||[m.home,m.away,m.league].join(' ').toLocaleLowerCase('tr').includes(q))&&(cat==='all'||(m.markets||[]).some(x=>x.category===cat)));
  $('matches').innerHTML=arr.length?arr.map(m=>{
-  const o=oddsForMatch(m),a=archivedOddsForMatch(m),p=o?.fair_probabilities;
-  const pct=v=>Number.isFinite(Number(v))?(Number(v)*100).toFixed(1)+'%':'—';
-  return `<article class="match"><div class="matchhead"><span>${esc(m.league)} · ${esc(m.round||'')}</span><span>${esc(m.date)}</span></div>
-  <div class="teams">${esc(m.team1)} <span class="muted">—</span> ${esc(m.team2)}</div>
-  <div class="matchhead"><span>${m.score?.ft?`Sonuç: ${m.score.ft.join('–')}`:'Yaklaşan maç'}</span><span class="badge">${esc(m.season||'')}</span></div>
-  <div class="grid3" style="margin-top:10px">
-   <div class="metric"><small>MS 1 · Adil oran</small><b>${o?Number(o.fair_odds.home).toFixed(2):'—'}</b><small>Olasılık ${p?pct(p.home):'—'}</small></div>
-   <div class="metric"><small>MS X · Adil oran</small><b>${o?Number(o.fair_odds.draw).toFixed(2):'—'}</b><small>Olasılık ${p?pct(p.draw):'—'}</small></div>
-   <div class="metric"><small>MS 2 · Adil oran</small><b>${o?Number(o.fair_odds.away).toFixed(2):'—'}</b><small>Olasılık ${p?pct(p.away):'—'}</small></div></div>
-  ${a?`<div class="grid3" style="margin-top:8px"><div class="metric"><small>İlk kayıt MS1</small><b>${Number(a.pin_open_home).toFixed(2)}</b></div><div class="metric"><small>İlk kayıt MSX</small><b>${Number(a.pin_open_draw).toFixed(2)}</b></div><div class="metric"><small>İlk kayıt MS2</small><b>${Number(a.pin_open_away).toFixed(2)}</b></div></div>`:'<div class="note">Bu maç için tarihsel oran kaydı bulunamadı.</div>'}
-  ${o?`<div class="note">Oran: TipsAudit · ${esc(o.fair_source||'kayıtlı')} fiyat · <a href="https://tipsaudit.com" target="_blank" rel="noopener">Veri kaynağı</a></div><button class="primary" onclick="matchFixtureOdds(${Number(o.fair_odds.home)},${Number(o.fair_odds.draw)},${Number(o.fair_odds.away)},decodeURIComponent('${attr(m.league)}'))">Bu maça dokun: oran eşleştir</button>`:'<div class="status">Bu maç için doğrulanmış ücretsiz 1X2 oranı bulunamadı; tahminî oran gösterilmiyor.</div>'}
-  <p><button onclick="fillTeams(decodeURIComponent('${attr(m.team1)}'),decodeURIComponent('${attr(m.team2)}'))">Takım geçmişini analiz et</button></p></article>`;
- }).join(''):'<div class="status">Bu filtrelerde yaklaşan maç bulunamadı.</div>';
+  const o=m.odds||{},has=['1','X','2'].every(k=>Number(o[k])>1);
+  const markets=(m.markets||[]).filter(x=>cat==='all'||x.category===cat);
+  const marketHtml=markets.map(x=>'<div class="card" style="margin-top:8px;padding:10px"><b>'+esc(x.category)+'</b><div class="toolbar">'+x.options.map(v=>'<span class="badge">'+esc(v.name)+' <b>'+Number(v.odd).toFixed(2)+'</b></span>').join('')+'</div></div>').join('');
+  const archived=iddaaHistory[m.id],n=archived?.result?1:0;
+  return '<article class="match"><div class="matchhead"><span>'+esc(m.league)+'</span><span>'+esc(new Date(m.kickoff).toLocaleString('tr-TR',{hour:'2-digit',minute:'2-digit'}))+'</span></div><div class="teams">'+esc(m.home)+' <span class="muted">—</span> '+esc(m.away)+'</div><div class="matchhead"><span>İddaa resmî oranları</span><span class="badge">'+esc(iddaaBulletin.date)+'</span></div>'+
+  (has?'<div class="grid3" style="margin-top:10px"><div class="metric"><small>MS 1</small><b>'+Number(o['1']).toFixed(2)+'</b></div><div class="metric"><small>MS X</small><b>'+Number(o.X).toFixed(2)+'</b></div><div class="metric"><small>MS 2</small><b>'+Number(o['2']).toFixed(2)+'</b></div></div>':'<div class="note">Bu maç için 1-X-2 marketi yayımlanmamış.</div>')+
+  '<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--gold);font-weight:700">Tüm bahis kategorileri ve oranlar ('+markets.length+')</summary>'+marketHtml+'</details>'+
+  '<p><button class="primary" '+(has?'':'disabled')+' onclick="openIddaaAnalysis(\''+attr(m.id)+'\')">Maçı incele · oran eşleştirme ve istatistik</button></p></article>';
+ }).join(''):'<div class="status">Seçilen filtrelerde bugünün resmî İddaa bülteninde maç bulunamadı.</div>';
  $('matchStat').textContent=arr.length.toLocaleString('tr-TR');
 }
-$('teamSearch').addEventListener('input',renderMatches);$('leagueFilter').addEventListener('change',renderMatches);$('reload').addEventListener('click',loadData);
+window.openIddaaAnalysis=(id)=>{
+ const m=(iddaaBulletin?.events||[]).find(x=>String(x.id)===String(id));if(!m)return;
+ $('oddH').value=m.odds?.['1']||'';$('oddD').value=m.odds?.X||'';$('oddA').value=m.odds?.['2']||'';
+ $('oddsLeague').innerHTML='<option value="all">Tüm ligler</option><option value="'+esc(m.league)+'">'+esc(m.league)+'</option>';
+ $('oddsLeague').value='all';tab('odds');runIddaaMatchAnalysis(m);
+};
+function runIddaaMatchAnalysis(m){
+ const H=Number(m.odds?.['1']),D=Number(m.odds?.X),A=Number(m.odds?.['2']);
+ const records=Object.values(iddaaHistory||{}).filter(r=>r.result&&r.opening&&Number(r.opening['1'])>1&&Number(r.opening.X)>1&&Number(r.opening['2'])>1);
+ const tol=Number($('tol').value)||.1;
+ let rows=records.filter(r=>Math.abs(r.opening['1']-H)<=tol&&Math.abs(r.opening.X-D)<=tol&&Math.abs(r.opening['2']-A)<=tol);
+ const c={'1':0,'X':0,'2':0};rows.forEach(r=>c[r.result]++);
+ const n=rows.length,pc=k=>n?(100*c[k]/n).toFixed(1):'0.0';
+ $('oddsResult').classList.add('show');
+ $('oddsResult').innerHTML='<b>'+esc(m.home)+' – '+esc(m.away)+'</b><p class="note">İddaa MS 1-X-2: '+H.toFixed(2)+' / '+D.toFixed(2)+' / '+A.toFixed(2)+' · Açılış/ilk kaydedilen oran toleransı ±'+tol.toFixed(2)+'</p>'+
+ (n?'<b>'+n+' tarihsel benzer maç</b><div class="bars">'+[['MS1','1'],['MSX','X'],['MS2','2']].map(([label,k])=>'<div class="barrow"><span>'+label+'</span><div class="bar"><i style="width:'+pc(k)+'%"></i></div><b>'+pc(k)+'%</b></div>').join('')+'</div><div class="scroll"><table><thead><tr><th>Lig</th><th>Maç</th><th>Oran</th><th>Sonuç</th></tr></thead><tbody>'+rows.slice(0,40).map(r=>'<tr><td>'+esc(r.league)+'</td><td>'+esc(r.home)+' – '+esc(r.away)+'</td><td>'+r.opening['1']+' / '+r.opening.X+' / '+r.opening['2']+'</td><td>'+esc(r.result)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="status">Bu oran aralığında henüz doğrulanmış tarihsel İddaa örneği yok. Arşiv, bugünden itibaren düzenli kayıtlarla büyüyecek; yüzde uydurulmadı.</div>')+
+ '<p class="note">Yüzdeler yalnızca arşivde sonucu kaydedilmiş ve seçilen oran toleransına uyan maçların ham sonuç dağılımıdır. Tahmin veya kazanç garantisi değildir.</p>';
+}
+$('teamSearch').addEventListener('input',renderMatches);$('leagueFilter').addEventListener('change',renderMatches);$('marketFilter').addEventListener('change',renderMatches);$('reload').addEventListener('click',loadData);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function attr(s){return encodeURIComponent(String(s))}
 window.fillTeams=(h,a)=>{$('homeTeam').value=h;$('awayTeam').value=a;tab('history');};
@@ -118,5 +127,4 @@ $('matchOdds').addEventListener('click',()=>{
  $('oddsResult').classList.add('show');$('oddsResult').innerHTML=`<b>${n} benzer maç bulundu.</b><p class="note">Kapsam: ${esc(scope==='all'?'Tüm ligler':scope)} · ${prefix==='pin_open'?'İlk kayıtlı':'Kapanış'} Pinnacle 1X2 fiyatları</p>${n?`<div class="bars">${[['MS1',c[1]],['MSX',c.X],['MS2',c[2]]].map(([k,v])=>`<div class="barrow"><span>${k}</span><div class="bar"><i style="width:${100*v/n}%"></i></div><b>${pc(k==='MS1'?'1':k==='MSX'?'X':'2')}%</b></div>`).join('')}</div><div class="scroll"><table><thead><tr><th>Tarih</th><th>Lig</th><th>Maç</th><th>Sonuç</th></tr></thead><tbody>${rows.slice(0,30).map(r=>`<tr><td>${esc((r.kickoff_utc||r.date||'').slice(0,10))}</td><td>${esc(r.league||'')}</td><td>${esc(r.home||'')} – ${esc(r.away||'')}</td><td>${esc(r.result||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p>Bu oran toleransında eşleşme bulunamadı. Daha geniş tolerans deneyebilirsin.</p>'}<p class="note">Bu oran aralığındaki kayıtların ham sonuç dağılımıdır. pin_open_* ilk kaydedilen Pinnacle fiyatıdır; gerçek piyasa açılışı olmayabilir. pin_close_* maç öncesi son kaydedilen fiyatıdır; bazı kayıtlarda kapanıştan saatler veya günler önce olabilir. Lig ve sezon farkları önemlidir; küçük örneklem güçlü çıkarım sağlamaz.</p>`;
 });
 loadData();
-loadOddsArchive();
 </script></body></html>
