@@ -116,7 +116,22 @@ $('analyzeTeams').addEventListener('click',async()=>{
  let h2h=data.filter(m=>Array.isArray(m.score?.ft)&&((sameTeam(m.team1,h)&&sameTeam(m.team2,a))||(sameTeam(m.team1,a)&&sameTeam(m.team2,h)))).sort((x,y)=>y.date.localeCompare(x.date)).slice(0,10);
  $('teamResult').innerHTML=`<b>${esc(h)}</b> · son ${hs.count} kayıtlı maç: ${hs.w}G ${hs.d}B ${hs.l}M; gol ortalaması ${hs.gf.toFixed(2)} / yediği ${hs.ga.toFixed(2)}<br><b>${esc(a)}</b> · son ${as.count} kayıtlı maç: ${as.w}G ${as.d}B ${as.l}M; gol ortalaması ${as.gf.toFixed(2)} / yediği ${as.ga.toFixed(2)}<hr><b>İkili rekabet:</b> ${h2h.length} kayıtlı maç<br>${h2h.map(m=>`${esc(m.date)} · ${esc(m.team1)} ${m.score.ft.join('–')} ${esc(m.team2)}`).join('<br>')||'Eşleşme bulunamadı.'}<p class="note">Bu arşivde bulunan maçlara dayalı betimleyici istatistiktir; sakatlık, kadro, xG veya oran verisi içermez. Takım adları farklı yazılmışsa eşleşme kaçabilir.</p>`;
 });
-async function loadOddsArchive(){const urls=['https://cdn.jsdelivr.net/gh/tipsaudit/track-record-public@main/datasets/tipsaudit-predictions-all.csv','https://raw.githubusercontent.com/tipsaudit/track-record-public/main/datasets/tipsaudit-predictions-all.csv'];let err;for(const url of urls){try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const parsed=parseCSV(await r.text());csvRows=parsed.filter(x=>!x.void_reason&&['1','X','2'].includes((x.result||'').toUpperCase())&&+x.pin_open_home>1&&+x.pin_open_draw>1&&+x.pin_open_away>1);const leagueSel=$('oddsLeague');const groups=[...new Set(csvRows.map(x=>x.league).filter(Boolean))].sort();leagueSel.innerHTML='<option value="all">Tüm ligler (genel piyasa)</option>'+groups.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');const dates=csvRows.map(x=>x.kickoff_utc).filter(Boolean).sort();$('oddsDataStatus').className='status ok';$('oddsDataStatus').textContent=csvRows.length.toLocaleString('tr-TR')+' sonuçlanmış maç yüklendi · '+(dates[0]||'').slice(0,10)+' – '+(dates.at(-1)||'').slice(0,10)+' · TipsAudit CC BY 4.0';return}catch(e){err=e}}$('oddsDataStatus').className='status err';$('oddsDataStatus').textContent='Ücretsiz oran arşivi yüklenemedi. Sayfayı yenileyip tekrar dene. '+(err?.message||'')}
+async function loadOddsArchive(){
+ try{
+  const r=await fetch('./data/tipsaudit-history.json?v='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw Error('Yerel tarihsel oran dosyası henüz oluşturulmadı');
+  const data=await r.json();
+  csvRows=(data.rows||[]).filter(x=>!x.void_reason&&['1','X','2'].includes((x.result||'').toUpperCase())&&+x.pin_open_home>1&&+x.pin_open_draw>1&&+x.pin_open_away>1);
+  const groups=[...new Set(csvRows.map(x=>x.league).filter(Boolean))].sort();
+  $('oddsLeague').innerHTML='<option value="all">Tüm ligler (genel piyasa)</option>'+groups.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+  const dates=csvRows.map(x=>x.kickoff_utc||x.date).filter(Boolean).sort();
+  $('oddsDataStatus').className='status ok';
+  $('oddsDataStatus').textContent=csvRows.length.toLocaleString('tr-TR')+' sonuçlanmış maç yüklendi · '+(dates[0]||'').slice(0,10)+' – '+(dates.at(-1)||'').slice(0,10)+' · TipsAudit CC BY 4.0 · Site içi arşiv';
+ }catch(e){
+  $('oddsDataStatus').className='status err';
+  $('oddsDataStatus').textContent='Yerel tarihsel oran arşivi henüz hazırlanmadı. Otomatik veri güncellemesi bekleniyor. '+e.message;
+ }
+}
 function parseCSV(text){let lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);if(!lines.length)return[];let delim=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?';':',';let parseLine=line=>{let out=[],v='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&line[i+1]==='"'&&q){v+='"';i++}else if(c==='"')q=!q;else if(c===delim&&!q){out.push(v);v=''}else v+=c}out.push(v);return out};let head=parseLine(lines.shift()).map(x=>x.trim().toLowerCase());return lines.map(l=>{let vals=parseLine(l),o={};head.forEach((h,i)=>o[h]=(vals[i]||'').trim());return o})}
 $('matchOdds').addEventListener('click',()=>{
  let H=+$('oddH').value,D=+$('oddD').value,A=+$('oddA').value,t=+$('tol').value;
