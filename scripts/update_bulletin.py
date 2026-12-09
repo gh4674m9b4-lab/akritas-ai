@@ -175,6 +175,45 @@ def main():
         json.dump(bulletin, f, ensure_ascii=False, separators=(",", ":"))
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history, f, ensure_ascii=False, separators=(",", ":"))
+
+    # Mirror the public historical odds dataset into this repository so the
+    # browser never depends on third-party CORS/CDN availability.
+    archive_path = os.path.join(OUT, "tipsaudit-history.json")
+    archive_urls = [
+        "https://raw.githubusercontent.com/tipsaudit/track-record-public/main/datasets/tipsaudit-predictions-all.csv",
+        "https://cdn.jsdelivr.net/gh/tipsaudit/track-record-public@main/datasets/tipsaudit-predictions-all.csv",
+    ]
+    archive_rows = []
+    for archive_url in archive_urls:
+        try:
+            req = Request(archive_url, headers=HEADERS)
+            with urlopen(req, timeout=60) as response:
+                import csv, io
+                reader = csv.DictReader(io.TextIOWrapper(response, encoding="utf-8-sig"))
+                keep = ["kickoff_utc","date","league","home","away","result",
+                        "pin_open_home","pin_open_draw","pin_open_away",
+                        "pin_close_home","pin_close_draw","pin_close_away","void_reason"]
+                for row in reader:
+                    if row.get("void_reason") or str(row.get("result","")).upper() not in ("1","X","2"):
+                        continue
+                    try:
+                        if not all(float(row.get(k) or 0)>1 for k in ("pin_open_home","pin_open_draw","pin_open_away")):
+                            continue
+                    except ValueError:
+                        continue
+                    archive_rows.append({k: row.get(k,"") for k in keep})
+            break
+        except Exception as exc:
+            print(f"historical archive mirror: {exc}")
+    if archive_rows:
+        with open(archive_path, "w", encoding="utf-8") as f:
+            json.dump({"source":"TipsAudit","license":"CC BY 4.0",
+                       "updated_at":now.isoformat(),"count":len(archive_rows),
+                       "rows":archive_rows},f,ensure_ascii=False,separators=(",",":"))
+        print(f"Mirrored {len(archive_rows)} historical odds records")
+    else:
+        print("WARNING: historical archive mirror failed; keeping previous local archive if present")
+
     print(f"IDDAA bulletin: {len(published)} fixtures for {day.isoformat()}")
     print(f"IDDAA history archive: {len(history)} fixtures")
     if not published:
